@@ -92,8 +92,21 @@ def test_stored_unconverged_result_warns(tmp_path) -> None:
     )
     with pytest.warns(RuntimeWarning, match="uncertain"):
         EMEPy(**settings).compute_sparameters()
-    with pytest.warns(UserWarning, match="did not converge"):
+    with pytest.warns(UserWarning, match="no confirmed convergence"):
         EMEPy(**settings).compute_sparameters()
+
+
+def test_approximate_method_reports_no_convergence(tmp_path) -> None:
+    simulation = EMEPy(
+        component=gf.components.straight(length=3),
+        layer_stack=get_stack(),
+        material_indices=INDICES,
+        method="fd_modes",
+        dirpath=tmp_path,
+    )
+    sp = simulation.compute_sparameters()
+    assert abs(sp["o1@0,o2@0"]) ** 2 == pytest.approx(1, abs=0.01)
+    assert simulation.sim_settings["converged"] is False
 
 
 def test_sloped_sidewalls_and_plot(tmp_path) -> None:

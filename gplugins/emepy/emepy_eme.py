@@ -36,7 +36,7 @@ class EMEPy:
         num_modes: int = 1,
         cell_length: float = 0.5,
         tolerance: float = 0.01,
-        method: Literal["vector", "modes"] = "vector",
+        method: Literal["vector", "fd_modes"] = "vector",
         material_indices: Mapping[str, float | Callable[[float], complex]]
         | None = None,
         sidewall_steps: int = 3,
@@ -62,8 +62,8 @@ class EMEPy:
             cell_length: longest uniform cell in um, before refinement.
             tolerance: largest accepted change in the power between any two ports.
             method: vector matches complete full-vector fields.
-                modes uses a few finite difference modes. It is faster for wide
-                components, and approximate.
+                fd_modes uses a few finite difference modes. It is faster for wide
+                components and approximate, and never reports convergence.
             material_indices: refractive index, or function of wavelength in um, for
                 each material name. Defaults to the active PDK's materials_index.
             sidewall_steps: number of steps used for sloped sidewalls.
@@ -95,7 +95,7 @@ class EMEPy:
                 layer_stack,
                 wavelength=float(wl),
                 indices=material_indices,
-                modes=num_modes,
+                port_modes=num_modes,
                 sidewall_steps=sidewall_steps,
             )
             for wl in self.wavelengths
@@ -207,7 +207,7 @@ class EMEPy:
         text = self.filepath_sim_settings.read_text()
         if "\nconverged: false" in f"\n{text}":
             warnings.warn(
-                f"The stored result did not converge. See {self.filepath_sim_settings}",
+                f"The stored result has no confirmed convergence. See {self.filepath_sim_settings}",
                 stacklevel=3,
             )
 
