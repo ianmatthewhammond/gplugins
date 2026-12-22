@@ -75,6 +75,7 @@ def _get_sparameters_data(**kwargs: Any) -> np.ndarray[Any, Any]:
 
 
 get_sparameters_path_meow = partial(_get_sparameters_path, tool="meow")
+get_sparameters_path_emepy = partial(_get_sparameters_path, tool="emepy")
 
 get_sparameters_path_meep = partial(_get_sparameters_path, tool="meep")
 get_sparameters_path_lumerical = partial(_get_sparameters_path, tool="lumerical")

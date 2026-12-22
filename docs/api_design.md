@@ -36,6 +36,8 @@
 
 ::: gplugins.meow.MEOW
 
+::: gplugins.emepy.EMEPy
+
 ## FDTD Simulation
 
 ### S-parameter utils

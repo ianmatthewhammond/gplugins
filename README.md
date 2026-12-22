@@ -26,6 +26,7 @@ Run simulations with GDSFactory by installing plugins.
         - `comsol` COMSOL Multiphysics through MPh: driven CPW S parameters and electrostatic capacitance (commercial).
     - EME
         - `meow` Eigen Mode Expansion (EME).
+        - `emepy` Eigen Mode Expansion (EME) for any number of ports, with convergence checks.
     - Mode Solver
         - Tidy3d
         - Femwell
