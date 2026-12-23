@@ -126,4 +126,14 @@ def test_sloped_sidewalls_and_plot(tmp_path) -> None:
 
 def test_unsupported_ports() -> None:
     with pytest.raises(ValueError, match="west or east"):
-        EMEPy(component=gf.components.bend_euler())
+        EMEPy(component=gf.components.crossing())
+
+
+def test_bend(tmp_path) -> None:
+    bend = gf.components.bend_circular(radius=5, allow_min_radius_violation=True)
+    settings = dict(layer_stack=get_stack(), material_indices=INDICES, dirpath=tmp_path)
+    simulation = EMEPy(bend, path=gf.path.arc(radius=5, angle=90), **settings)
+    # A silicon strip loses about 0.01 dB in this bend.
+    sp = simulation.compute_sparameters()
+    assert 0.99 < abs(sp["o1@0,o2@0"]) ** 2 < 0.9995
+    assert EMEPy(bend, **settings).filepath != simulation.filepath

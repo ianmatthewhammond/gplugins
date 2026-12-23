@@ -40,6 +40,7 @@ class EMEPy:
         material_indices: Mapping[str, float | Callable[[float], complex]]
         | None = None,
         sidewall_steps: int = 3,
+        path: Any = None,
         solver_options: Mapping[str, Any] | None = None,
         dirpath: PathType | None = PATH.sparameters,
         filepath: PathType | None = None,
@@ -47,8 +48,9 @@ class EMEPy:
     ) -> None:
         """Computes multimode S-parameters for a gdsfactory component with EMEPy.
 
-        The component can have any number of optical ports. They must face west or
-        east, with all ports of a side at the same x position.
+        The component can have any number of optical ports that face west or east,
+        with all ports of a side at the same x position. A single waveguide with
+        two ports can also bend, as in bend_euler.
 
         The solver refines its resolution, its window and the cell length until the
         power between every pair of ports changes by less than the tolerance.
@@ -67,6 +69,8 @@ class EMEPy:
             material_indices: refractive index, or function of wavelength in um, for
                 each material name. Defaults to the active PDK's materials_index.
             sidewall_steps: number of steps used for sloped sidewalls.
+            path: middle line of a bend, as a gdsfactory Path or a list of points.
+                Defaults to reading it from the outline.
             solver_options: further options for emepy.layout.Layout.solve.
             dirpath: directory to store Sparameters.
             filepath: to store Sparameters in npz format.
@@ -97,6 +101,7 @@ class EMEPy:
                 indices=material_indices,
                 port_modes=num_modes,
                 sidewall_steps=sidewall_steps,
+                path=path,
             )
             for wl in self.wavelengths
         ]
@@ -114,6 +119,9 @@ class EMEPy:
             num_modes=num_modes,
             sidewall_steps=sidewall_steps,
             indices=indices,
+            path=None
+            if path is None
+            else np.asarray(getattr(path, "points", path)).tolist(),
             emepy_version=emepy.__version__,
             **self.solve_settings,
         )
@@ -149,7 +157,10 @@ class EMEPy:
             raise ValueError(f"x={x} is outside the component, from {start} to {end}.")
         section = layout.section(min(max(x, start + 1e-4), end - 1e-4))
         geometry = [level.geometry.bounds for level in layout.levels]
-        y = np.linspace(min(b[1] for b in geometry), max(b[3] for b in geometry), 401)
+        low, high = min(b[1] for b in geometry), max(b[3] for b in geometry)
+        if layout.curve is not None:  # y is then the distance from the middle line
+            low, high = -2.0, 2.0
+        y = np.linspace(low, high, 401)
         zmin = min(level.zmin for level in layout.levels) - 0.5
         zmax = max(level.zmax for level in layout.levels) + 0.5
         z = np.linspace(zmin, zmax, 201)
